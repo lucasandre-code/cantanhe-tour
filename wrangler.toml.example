@@ -49,4 +49,7 @@ database_id = "__REPLACE_ME_DB_ID__"
 #   EDUZZ_WEBHOOK_SLUG      UUID v4 in URL path (generate per recipient; see deploy-stack)
 #   HOTMART_WEBHOOK_SLUG    same pattern
 #   KIWIFY_WEBHOOK_SLUG     same pattern
+#
+# Per-client notification webhooks (set only when client LP is active):
+#   N8N_CANTANHE_LEAD_WEBHOOK  n8n webhook URL for Cantanhêde Tour lead alerts
 # ---------------------------------------------------------------------------

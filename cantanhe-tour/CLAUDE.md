@@ -64,6 +64,36 @@ URL: `/cantanhe-tour/`
 | `img_p10_9_870x555.jpeg` | Card Rio Preguiças |
 | `img_p12_7_1024x639.jpeg` | Card Sobrevoo + galeria |
 
+## Tracking (D1 + n8n)
+
+A partir de 2026-06-19, cada submit do formulário faz POST para `/cantanhe-tour-lead`
+(Cloudflare Function same-origin). A Function:
+1. Salva lead em `cantanhe_tour_leads` no D1
+2. Busca UTMs em `sessions` via `session_id` (_krob_sid cookie)
+3. Envia payload enriquecido ao n8n (env var `N8N_CANTANHE_LEAD_WEBHOOK`) que notifica
+   o dono da Cantanhêde Tour via Telegram
+
+**Workflow n8n:** https://n8n.albot.online/workflow/FnrjcdQRRZWYEaRK
+- Configurar: credencial "Telegram Bot" (token do @BotFather) + `chatId` do destinatário
+- Ativar o workflow depois de configurar
+
+**Env var Cloudflare Pages (Production):**
+| Variável | Descrição |
+|---|---|
+| `N8N_CANTANHE_LEAD_WEBHOOK` | URL do webhook n8n: `https://n8n.albot.online/webhook/cantanhe-tour-lead` |
+
+**Migration aplicada:** `0018_cantanhe_tour_leads.sql`
+
+**Query de análise:**
+```sql
+SELECT l.*, s.utm_source, s.utm_medium, s.utm_campaign, s.fbclid, s.gclid
+FROM cantanhe_tour_leads l
+LEFT JOIN sessions s ON l.session_id = s.session_id
+ORDER BY l.created_at DESC LIMIT 100;
+```
+
 ## Change log
 
+- 2026-06-19 — D1 tracking + n8n notification: `functions/cantanhe-tour-lead.js`,
+  migration `0018`, workflow n8n `FnrjcdQRRZWYEaRK`, script.js atualizado.
 - 2026-06-18 — criação da landing page completa (HTML/CSS/JS) com extração de imagens e textos do PDF Cantanhêde Tour.

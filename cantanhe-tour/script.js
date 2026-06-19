@@ -4,7 +4,6 @@
 
 /* ── Variáveis configuráveis ── */
 const GOOGLE_SHEETS_WEBAPP_URL = 'COLE_AQUI_A_URL_DO_GOOGLE_APPS_SCRIPT';
-const N8N_WEBHOOK_URL          = 'COLE_AQUI_A_URL_DO_WEBHOOK_N8N';
 const WHATSAPP_URL             = 'https://wa.me/5598XXXXXXXXX?text=Ol%C3%A1!%20Tenho%20interesse%20em%20conhecer%20os%20Len%C3%A7%C3%B3is%20Maranhenses%20com%20a%20Cantanh%C3%AAde%20Tour.';
 
 /* ── Wiring WhatsApp links ── */
@@ -199,16 +198,14 @@ const WHATSAPP_URL             = 'https://wa.me/5598XXXXXXXXX?text=Ol%C3%A1!%20T
           }).catch(() => {})
         : Promise.resolve();
 
-      /* 2. n8n Webhook */
-      const n8nPromise = (N8N_WEBHOOK_URL && !N8N_WEBHOOK_URL.startsWith('COLE'))
-        ? fetch(N8N_WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payload,
-          }).catch(() => {})
-        : Promise.resolve();
+      /* 2. Cloudflare Function → salva no D1 + dispara n8n server-side */
+      const cfPromise = fetch('/cantanhe-tour-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      }).catch(() => {});
 
-      await Promise.allSettled([sheetsPromise, n8nPromise]);
+      await Promise.allSettled([sheetsPromise, cfPromise]);
 
       /* Reset form */
       form.reset();
